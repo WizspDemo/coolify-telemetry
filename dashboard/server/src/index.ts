@@ -90,8 +90,9 @@ app.get('/api/history', requireAuth, async (req, res) => {
 // --- Read-only public summary, for external tools (Rainmeter skin, etc.) ---
 // Auth: ?key=... query param or X-Api-Key header, checked against
 // PUBLIC_API_KEY (see config.ts). No cookie/session involved, and the key
-// is never logged. Returns just CPU/RAM/Disk per server - nothing sensitive
-// (no tokens, no project/container detail).
+// is never logged. Returns CPU/RAM/Disk per server plus per-project status
+// (name + running/stopped/problem + resource/restart counts) - nothing
+// sensitive (no agent tokens, no container names/images/env detail).
 function checkPublicApiKey(req: Request): boolean {
   if (!config.publicApiKey) return false;
   const provided = (req.header('x-api-key') || (req.query.key as string) || '').trim();
@@ -121,6 +122,21 @@ app.get('/api/public/summary', async (req, res) => {
       diskUsedPercent: r.data?.disk?.usedPercent ?? null,
       diskUsedBytes: r.data?.disk?.usedBytes ?? null,
       diskTotalBytes: r.data?.disk?.totalBytes ?? null,
+      projects: (r.data?.projects ?? []).map((p) => {
+        const runningCount = p.resources.filter((res) => res.state === 'running').length;
+        const status: 'running' | 'stopped' | 'problem' = p.hasProblem
+          ? 'problem'
+          : runningCount === 0
+          ? 'stopped'
+          : 'running';
+        return {
+          name: p.projectName,
+          status,
+          resourceCount: p.resources.length,
+          runningCount,
+          restartCount: p.maxRestartCount,
+        };
+      }),
     })),
   });
 });
