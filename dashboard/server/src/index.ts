@@ -7,6 +7,7 @@ import { fetchAllServers, setProjectPower } from './aggregator';
 import { ensureBootstrapUser, verifyCredentials, changePassword, signSession, verifySession } from './auth';
 import { ensureBootstrapServers, listServers, listServersMasked, addServer, updateServer, removeServer, getServer } from './serverStore';
 import { isHistoryEnabled, recordSample, pruneOldSamples, getHistory } from './historyStore';
+import { publishServers, startMqtt } from './mqtt';
 
 ensureBootstrapUser();
 ensureBootstrapServers();
@@ -201,22 +202,26 @@ app.get('*', (req, res, next) => {
   res.sendFile(path.join(clientDist, 'index.html'));
 });
 
-app.listen(config.port, () => {
+const server = app.listen(config.port, () => {
   console.log(`[coolify-telemetry-dashboard] listening on port ${config.port}`);
   console.log(`[coolify-telemetry-dashboard] configured servers: ${listServers().map((s) => s.name).join(', ') || '(none)'}`);
   console.log(`[coolify-telemetry-dashboard] history: enabled (local JSON file)`);
 });
+startMqtt(server);
 
 // Sample every configured server's server-wide CPU/RAM/Disk into history at
 // the same cadence the frontend polls (see POLL_INTERVAL_MS in App.tsx), and
 // prune anything older than the retention window once per sampling tick -
 // no separate cron/queue needed for a dataset this small.
 const SAMPLE_INTERVAL_MS = 30_000;
-setInterval(async () => {
+async function sample() {
   const results = await fetchAllServers(listServers());
+  publishServers(results);
   for (const r of results) {
     if (!r.ok || !r.data) continue;
     recordSample(r.serverId, r.configuredName, r.data.cpu?.percent ?? null, r.data.memory?.usedPercent ?? null, r.data.disk?.usedPercent ?? null);
   }
   pruneOldSamples(7);
-}, SAMPLE_INTERVAL_MS);
+}
+setInterval(sample, SAMPLE_INTERVAL_MS);
+void sample(); // so a panel has values right after a deploy

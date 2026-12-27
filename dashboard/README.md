@@ -78,3 +78,17 @@ npm run dev
 δηλαδή το **συνολικό storage του VPS**), και πίνακα με κάθε Coolify project
 + RAM/Disk που καταναλώνει συνολικά (άθροισμα όλων των containers/resources
 μέσα σε αυτό το project).
+
+## MQTT, μόνο για ανάγνωση (PhoneBox)
+
+Όταν υπάρχει `PUBLIC_API_KEY`, το dashboard δίνει CPU, RAM και δίσκο κάθε server και μέσω MQTT 3.1.1, κάθε 30
+δευτερόλεπτα. Είναι στην ίδια διεύθυνση, σε WebSocket με TLS. Δεν δέχεται δημοσιεύσεις ούτε άλλα topics.
+
+| Ρύθμιση | Τιμή |
+|---|---|
+| Address, Port | το domain του dashboard, `443` |
+| Transport, path | WebSocket, `/mqtt`, με TLS |
+| User name, Password | οτιδήποτε, το `PUBLIC_API_KEY` |
+| Topic | `telemetry/servers` (JSON) |
+
+Στο PhoneBox: *Settings › General › MQTT*, με μία συνδρομή στο topic αυτό, key `coolify-servers`, χωρίς JSON field και unit.
