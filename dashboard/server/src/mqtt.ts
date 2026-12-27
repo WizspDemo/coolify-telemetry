@@ -4,6 +4,7 @@ import { generate, parser, Packet } from 'mqtt-packet';
 import { WebSocket, WebSocketServer } from 'ws';
 import { config } from './config';
 import type { ServerResult } from './aggregator';
+import { isNewer, latestCoolifyVersion } from './updates';
 
 // --- Read-only MQTT feed, for panels that hold a connection (PhoneBox) ---
 // MQTT 3.1.1 over WebSocket on /mqtt of the dashboard's own address, so the
@@ -109,13 +110,29 @@ export function startMqtt(server: Server): void {
   console.log('[coolify-telemetry-dashboard] MQTT feed: enabled on /mqtt');
 }
 
-export function publishServers(results: ServerResult[]): void {
+export async function publishServers(results: ServerResult[]): Promise<void> {
+  if (!config.publicApiKey) return;
+  const newest = await latestCoolifyVersion();
   const servers = results.map((r) => ({
     name: r.configuredName,
     ok: r.ok,
     cpu: { percent: r.data?.cpu?.percent ?? null },
     ram: { percent: r.data?.memory?.usedPercent ?? null, used: r.data?.memory?.usedBytes ?? null, total: r.data?.memory?.totalBytes ?? null },
     disk: { percent: r.data?.disk?.usedPercent ?? null, used: r.data?.disk?.usedBytes ?? null, total: r.data?.disk?.totalBytes ?? null },
+    host: {
+      os: r.data?.host?.os ?? null,
+      uptimeSeconds: r.data?.host?.uptimeSeconds ?? null,
+      load1: r.data?.host?.load1 ?? null,
+      cpuCount: r.data?.host?.cpuCount ?? null,
+      rebootRequired: r.data?.host?.rebootRequired ?? null,
+    },
+    updates: {
+      system: r.data?.host?.updates?.total ?? null,
+      security: r.data?.host?.updates?.security ?? null,
+      coolify: isNewer(newest, r.data?.host?.coolifyVersion ?? null),
+      coolifyVersion: r.data?.host?.coolifyVersion ?? null,
+      coolifyLatest: newest,
+    },
   }));
   latest = JSON.stringify({ ttl: VALUE_TTL_SECONDS, servers });
   for (const socket of subscribers) sendLatest(socket, false);

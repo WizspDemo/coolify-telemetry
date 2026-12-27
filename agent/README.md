@@ -93,3 +93,11 @@ curl -H "Authorization: Bearer $AGENT_TOKEN" http://localhost:7777/metrics
   ]
 }
 ```
+
+## Κατάσταση του VPS και updates
+
+Το `/metrics` έχει και το πεδίο `host`: έκδοση Ubuntu, χρόνος λειτουργίας, φόρτος, updates που περιμένουν, αν χρειάζεται
+επανεκκίνηση, και η έκδοση του Coolify. Μόνο διαβάζει αρχεία· δεν τρέχει και δεν εγκαθιστά τίποτα στον server.
+
+Τα updates του Ubuntu διαβάζονται από το `/var/lib/update-notifier`. Όπου ο agent έχει mount μόνο το `/etc` του host,
+πρόσθεσε mount `/var/lib/update-notifier` → `/hostfs/updates`. Χωρίς αυτό το πεδίο είναι `null`, δηλαδή άγνωστο.

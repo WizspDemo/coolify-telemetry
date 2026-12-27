@@ -216,7 +216,7 @@ startMqtt(server);
 const SAMPLE_INTERVAL_MS = 30_000;
 async function sample() {
   const results = await fetchAllServers(listServers());
-  publishServers(results);
+  void publishServers(results);
   for (const r of results) {
     if (!r.ok || !r.data) continue;
     recordSample(r.serverId, r.configuredName, r.data.cpu?.percent ?? null, r.data.memory?.usedPercent ?? null, r.data.disk?.usedPercent ?? null);

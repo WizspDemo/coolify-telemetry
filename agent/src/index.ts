@@ -8,6 +8,7 @@ import {
   getMissingResources,
 } from './docker';
 import { getHostCpuPercent, getHostMemory, getHostDisk } from './hostmetrics';
+import { getHostStatus } from './hoststatus';
 import { checkProjectUrls } from './urlcheck';
 
 const app = express();
@@ -155,6 +156,7 @@ app.get('/metrics', requireAuth, async (_req, res) => {
             usedPercent: disk.usedPercent,
           }
         : null,
+      host: await getHostStatus(),
       projects: projectsWithChecks,
       links,
       missingResources,

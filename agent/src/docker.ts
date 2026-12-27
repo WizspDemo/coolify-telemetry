@@ -187,6 +187,13 @@ export function getMissingResources(currentContainers: ManagedContainer[]): Miss
   return missing.sort((a, b) => a.missingForSeconds - b.missingForSeconds);
 }
 
+/** The tag of the running Coolify container (ghcr.io/coollabsio/coolify:4.7.13), or null. */
+export async function getCoolifyVersion(): Promise<string | null> {
+  const containers = await docker.listContainers();
+  const coolify = containers.find((c) => c.Names.includes('/coolify'));
+  return coolify?.Image.match(/coolify:v?(\d[\w.-]*)$/)?.[1] ?? null;
+}
+
 /**
  * Lists every container Coolify manages (label coolify.managed=true) on this
  * server, with the project/environment/resource metadata Coolify attaches as

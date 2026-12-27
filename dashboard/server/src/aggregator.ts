@@ -63,6 +63,16 @@ export interface AgentMetricsResponse {
   cpu: { percent: number } | null;
   memory: { totalBytes: number; usedBytes: number; freeBytes: number; usedPercent: number } | null;
   disk: { mount: string; totalBytes: number; usedBytes: number; availableBytes: number; usedPercent: number } | null;
+  /** Missing from agents older than this field. */
+  host?: {
+    os: string | null;
+    uptimeSeconds: number | null;
+    load1: number | null;
+    cpuCount: number | null;
+    updates: { total: number; security: number } | null;
+    rebootRequired: boolean | null;
+    coolifyVersion: string | null;
+  };
   projects: ProjectMetric[];
   links: ProjectLink[];
   missingResources: MissingResource[];
