@@ -214,8 +214,10 @@ startMqtt(server);
 // prune anything older than the retention window once per sampling tick -
 // no separate cron/queue needed for a dataset this small.
 const SAMPLE_INTERVAL_MS = 30_000;
+// A server with many containers can need 10 s to answer; nobody waits for a sample.
+const SAMPLE_TIMEOUT_MS = 25_000;
 async function sample() {
-  const results = await fetchAllServers(listServers());
+  const results = await fetchAllServers(listServers(), SAMPLE_TIMEOUT_MS);
   void publishServers(results);
   for (const r of results) {
     if (!r.ok || !r.data) continue;

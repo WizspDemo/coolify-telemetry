@@ -86,11 +86,11 @@ export interface ServerResult {
   data?: AgentMetricsResponse;
 }
 
-async function fetchOne(entry: StoredServer): Promise<ServerResult> {
+async function fetchOne(entry: StoredServer, timeoutMs: number): Promise<ServerResult> {
   try {
     const res = await fetch(`${entry.url}/metrics`, {
       headers: { Authorization: `Bearer ${entry.token}` },
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) {
       return { serverId: entry.id, configuredName: entry.name, ok: false, error: `HTTP ${res.status}` };
@@ -102,8 +102,8 @@ async function fetchOne(entry: StoredServer): Promise<ServerResult> {
   }
 }
 
-export async function fetchAllServers(servers: StoredServer[]): Promise<ServerResult[]> {
-  return Promise.all(servers.map(fetchOne));
+export async function fetchAllServers(servers: StoredServer[], timeoutMs = 10_000): Promise<ServerResult[]> {
+  return Promise.all(servers.map((s) => fetchOne(s, timeoutMs)));
 }
 
 /** Proxies a start/stop action for one project's containers to that server's agent. */
