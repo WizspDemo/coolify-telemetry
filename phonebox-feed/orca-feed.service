@@ -1,0 +1,19 @@
+# /etc/systemd/system/orca-feed.service on the server that hosts Orca; the two settings are in /etc/orca-feed.env (mode 600)
+[Unit]
+Description=Orca agents for PhoneBox (read-only)
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/orca-feed.env
+ExecStart=/usr/bin/python3 -I /opt/orca-feed/orca_feed.py
+Restart=always
+RestartSec=30
+MemoryMax=96M
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

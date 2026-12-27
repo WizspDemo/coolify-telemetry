@@ -2,12 +2,12 @@ import express, { Router } from 'express';
 import { timingSafeEqual } from 'crypto';
 import { config } from './config';
 
-// --- Private values for PhoneBox: open tasks of Plan and Microsoft To Do ---
-// The phonebox-feed service posts each value here; mqtt.ts hands it to clients
+// --- Private values for PhoneBox: open tasks of Plan and Microsoft To Do, Orca agents ---
+// The services in phonebox-feed post each value here; mqtt.ts hands it to clients
 // that logged in with PHONEBOX_READ_KEY, on the topic phonebox/<key>. Values
 // stay in memory only, never in a file or a log, and disappear after their ttl.
 const TOPIC_PREFIX = 'phonebox/';
-const KEY = /^(plan-tasks|ms-todo)\.[A-Za-z0-9_.-]{1,53}$/;
+const KEY = /^((plan-tasks|ms-todo)\.[A-Za-z0-9_.-]{1,53}|orca-server)$/;
 const MAX_BYTES = 64 * 1024; // PhoneBox takes no larger value
 const MAX_VALUES = 64;
 const DEFAULT_TTL_SECONDS = 180;
@@ -56,7 +56,7 @@ phoneboxRoute.post(
   },
   express.json({ limit: MAX_BYTES }),
   (req, res) => {
-    if (!Array.isArray(req.body?.tasks)) return res.status(400).json({ error: 'Bad value' });
+    if (!Array.isArray(req.body?.tasks ?? req.body?.agents)) return res.status(400).json({ error: 'Bad value' });
     const now = Date.now();
     for (const [topic, value] of values) if (value.expiresAt <= now) values.delete(topic);
     const topic = TOPIC_PREFIX + req.params.key;

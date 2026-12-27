@@ -31,6 +31,11 @@ The To Do token is in `/data/todo-refresh-token`, readable only by the container
 not encrypted. The log never holds titles, keys or tokens, only the short sign-in code. To cut the access, revoke the sign-in in
 the Microsoft account and delete the volume.
 
+## Orca agents of a server
+
+`orca_feed.py` runs on the server that hosts Orca, as `orca-feed.service`. It reads the running container and posts one
+value: topic `phonebox/orca-server`, key `orca-server`.
+
 ## Test
 
     python -m unittest discover tests
