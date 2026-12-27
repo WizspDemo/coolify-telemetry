@@ -8,11 +8,13 @@ import { ensureBootstrapUser, verifyCredentials, changePassword, signSession, ve
 import { ensureBootstrapServers, listServers, listServersMasked, addServer, updateServer, removeServer, getServer } from './serverStore';
 import { isHistoryEnabled, recordSample, pruneOldSamples, getHistory } from './historyStore';
 import { publishServers, startMqtt } from './mqtt';
+import { phoneboxRoute } from './phoneboxFeed';
 
 ensureBootstrapUser();
 ensureBootstrapServers();
 
 const app = express();
+app.use('/api/phonebox', phoneboxRoute); // before the JSON parser: it checks the key first
 app.use(express.json());
 app.use(cookieParser());
 

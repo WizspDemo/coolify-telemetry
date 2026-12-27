@@ -1,0 +1,24 @@
+services:
+  feed:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    pids_limit: 64
+    environment:
+      PLAN_API_URL: ${PLAN_API_URL}
+      PLAN_API_KEY: ${PLAN_API_KEY}
+      TODO_ENABLED: ${TODO_ENABLED:-true}
+      MS_TENANT: ${MS_TENANT:-organizations}
+      MS_CLIENT_ID: ${MS_CLIENT_ID:-}
+      PUBLISH_URL: ${PUBLISH_URL}
+      PUBLISH_KEY: ${PUBLISH_KEY}
+      INTERVAL_SECONDS: ${INTERVAL_SECONDS:-60}
+      TZ: ${TZ:-Europe/Athens}
+    volumes:
+      - feed-data:/data
+
+volumes:
+  feed-data:

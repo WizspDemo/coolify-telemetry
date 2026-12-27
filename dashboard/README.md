@@ -92,3 +92,16 @@ npm run dev
 | Topic | `telemetry/servers` (JSON) |
 
 Στο PhoneBox: *Settings › General › MQTT*, με μία συνδρομή στο topic αυτό, key `coolify-servers`, χωρίς JSON field και unit.
+
+### Ιδιωτικές τιμές για το PhoneBox (Plan, To Do)
+
+Η υπηρεσία `phonebox-feed` στέλνει τις ανοιχτές εργασίες στο `POST /api/phonebox/<key>` και το dashboard τις δίνει στο
+topic `phonebox/<key>` του ίδιου MQTT. Μένουν μόνο στη μνήμη και λήγουν μόνες τους.
+
+| Μεταβλητή | Χρήση |
+|---|---|
+| `PHONEBOX_PUBLISH_KEY` | το ίδιο με το `PUBLISH_KEY` της υπηρεσίας |
+| `PHONEBOX_READ_KEY` | το MQTT password του PhoneBox: διαβάζει και τα `phonebox/...` και το `telemetry/servers` |
+
+Θέλουν τουλάχιστον 32 χαρακτήρες και πρέπει να διαφέρουν μεταξύ τους και από το `PUBLIC_API_KEY`, που δεν βλέπει τα
+ιδιωτικά topics.

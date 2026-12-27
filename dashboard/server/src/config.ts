@@ -46,6 +46,11 @@ export const config = {
   // Set PUBLIC_API_KEY in the Coolify app's env vars; leave unset to disable
   // the /api/public/summary endpoint entirely (it 404s with no key configured).
   publicApiKey: process.env.PUBLIC_API_KEY ?? '',
+  // Private values for PhoneBox (task titles), see phoneboxFeed.ts. The publish
+  // key lets the feed service write them, the read key is the MQTT password that
+  // may read them. PUBLIC_API_KEY never reads them. Off unless both are set.
+  phoneboxPublishKey: process.env.PHONEBOX_PUBLISH_KEY ?? '',
+  phoneboxReadKey: process.env.PHONEBOX_READ_KEY ?? '',
   // Secret used to sign session tokens (HMAC). Set this explicitly in
   // production so sessions survive a redeploy; a random one is generated
   // per-process otherwise (which logs everyone out on every deploy).
